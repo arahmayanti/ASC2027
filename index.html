@@ -33,7 +33,8 @@ a{color:var(--cyan)}
 .btn.primary{background:linear-gradient(95deg,var(--cyan),var(--green));color:#03122b;border:0;box-shadow:0 8px 30px -10px rgba(51,230,242,.7)}
 .btn.ghost{background:transparent}
 .btn.small{min-height:44px;padding:0 16px;font-size:15px}
-.btn.warn{border-color:#6b2b46;color:#ffd0dc}.btn.warn:hover{border-color:var(--red)}
+.btn.warn{border-color:#6b2b46;color:#ffd0dc}
+#dsnd.warn{border-color:var(--amber);color:#ffd98a;animation:glowA 2s ease-in-out infinite}@keyframes glowA{50%{box-shadow:0 0 18px -2px rgba(255,191,71,.6)}}.btn.warn:hover{border-color:var(--red)}
 .btn[disabled]{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
 .link{background:none;border:0;color:var(--cyan);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
@@ -96,7 +97,7 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.45}
 .dest.current{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(51,230,242,.18),0 0 40px -10px var(--cyan)}
 .dest.done{border-color:var(--green)}
 .shipbox{grid-area:ship;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;padding:10px}
-.shipbox svg{width:100%;max-width:330px;height:auto}
+.shipbox>svg{width:100%;max-width:330px;height:auto}
 .big{font-family:var(--disp);font-weight:700;font-size:clamp(26px,3vw,38px)}
 /* category + missions */
 .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -303,7 +304,7 @@ const genId=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='G';for(let i=
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||LS.get('smg:reduced')===true;
 document.documentElement.classList.toggle('rm',reduced);
 
-const ICONS={compass:'M12 21a9 9 0 100-18 9 9 0 000 18zM15.5 8.5l-2 5-5 2 2-5z',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',target:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12.5a.5.5 0 100-1 .5.5 0 000 1z',flag:'M5 21V4M5 4h12l-2.5 4L17 12H5',growth:'M12 21v-9M12 12c0-4 3-7 7-7 0 4-3 7-7 7zM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z',people:'M9 11a3 3 0 100-6 3 3 0 000 6zM17 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.2c3-.5 5.5 1.8 5.5 5.8',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',bulb:'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z',chart:'M4 20V10M10 20V4M16 20v-7M21 20H3',device:'M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',coin:'M12 21a9 9 0 100-18 9 9 0 000 18zM14.5 9.2c-.5-1-1.5-1.6-2.5-1.6-1.4 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.6-2.5-1.6M12 6v1.6M12 16.4V18',leaf:'M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7',lock:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',check:'M5 12.5l4.5 4.5L19 7',ship:'M3 16h18l-2.5 4.5h-13zM12 3v12M12 4l6.5 10H12M11 6l-5 8h5',anchor:'M12 8a2 2 0 100-4 2 2 0 000 4zM12 8v13M5 13a7 7 0 0014 0M8 11h8',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',book:'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5M8 7h7',arrow:'M5 12h14M13 6l6 6-6 6',back:'M19 12H5M11 6l-6 6 6 6',refresh:'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7',x:'M6 6l12 12M18 6L6 18',expand:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',alert:'M12 3l9.5 17h-19zM12 10v4M12 17.5v.5',wifi:'M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 19.5v.5',hand:'M8 13V5.5a1.5 1.5 0 013 0V12M11 11V4.5a1.5 1.5 0 013 0V12M14 11.5V6a1.5 1.5 0 013 0v8c0 4-2.5 7-6.5 7S5 18 4 15l-1.2-3.4a1.4 1.4 0 012.5-1.2L8 13',edit:'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',copy:'M9 9h11v11H9zM5 15H4V4h11v1',users:'M8 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 21c0-3.9 2.7-7 6-7s6 3.1 6 7M16 4.3a3.5 3.5 0 010 6.4M18 14.5c2.4.8 4 3.4 4 6.5',sparkle:'M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M6 18l3-3M15 9l3-3',home:'M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',menu:'M4 7h16M4 12h16M4 17h16'};
+const ICONS={compass:'M12 21a9 9 0 100-18 9 9 0 000 18zM15.5 8.5l-2 5-5 2 2-5z',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',target:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12.5a.5.5 0 100-1 .5.5 0 000 1z',flag:'M5 21V4M5 4h12l-2.5 4L17 12H5',growth:'M12 21v-9M12 12c0-4 3-7 7-7 0 4-3 7-7 7zM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z',people:'M9 11a3 3 0 100-6 3 3 0 000 6zM17 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.2c3-.5 5.5 1.8 5.5 5.8',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',bulb:'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z',chart:'M4 20V10M10 20V4M16 20v-7M21 20H3',device:'M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',coin:'M12 21a9 9 0 100-18 9 9 0 000 18zM14.5 9.2c-.5-1-1.5-1.6-2.5-1.6-1.4 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.6-2.5-1.6M12 6v1.6M12 16.4V18',leaf:'M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7',lock:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',check:'M5 12.5l4.5 4.5L19 7',ship:'M3 16h18l-2.5 4.5h-13zM12 3v12M12 4l6.5 10H12M11 6l-5 8h5',anchor:'M12 8a2 2 0 100-4 2 2 0 000 4zM12 8v13M5 13a7 7 0 0014 0M8 11h8',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',book:'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5M8 7h7',arrow:'M5 12h14M13 6l6 6-6 6',back:'M19 12H5M11 6l-6 6 6 6',refresh:'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7',x:'M6 6l12 12M18 6L6 18',expand:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',alert:'M12 3l9.5 17h-19zM12 10v4M12 17.5v.5',wifi:'M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 19.5v.5',hand:'M8 13V5.5a1.5 1.5 0 013 0V12M11 11V4.5a1.5 1.5 0 013 0V12M14 11.5V6a1.5 1.5 0 013 0v8c0 4-2.5 7-6.5 7S5 18 4 15l-1.2-3.4a1.4 1.4 0 012.5-1.2L8 13',edit:'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',copy:'M9 9h11v11H9zM5 15H4V4h11v1',users:'M8 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 21c0-3.9 2.7-7 6-7s6 3.1 6 7M16 4.3a3.5 3.5 0 010 6.4M18 14.5c2.4.8 4 3.4 4 6.5',volume:'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11',mute:'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6',sparkle:'M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M6 18l3-3M15 9l3-3',home:'M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',menu:'M4 7h16M4 12h16M4 17h16'};
 const icon=(n,s=22,cls='')=>`<svg class="ic ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]||ICONS.compass}"/></svg>`;
 
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3600)}
@@ -580,7 +581,7 @@ function statusChip(){
   if(P.saving||P.dirty)return`<span class="chip"><span class="dot busy"></span>Saving…</span>`;
   return`<span class="chip"><span class="dot"></span>${P.lastSaved?'Progress saved':'Connected'}</span>`;
 }
-function timerText(){const g=P.g;if(!g)return'';const start=Math.max(g.registeredAt||0,lv().startedAt||0)||g.registeredAt;const el=now()-start,lim=(+ev().logic.durationMin||60)*60000;return`${fmtClock(Math.min(el,lim*2))} / ${fmtClock(lim)}`}
+function timerText(){const g=P.g;if(!g)return'';const start=Math.max(g.registeredAt||0,lv().startedAt||0)||g.registeredAt;const el=(g.completedAt||now())-start,lim=(+ev().logic.durationMin||60)*60000;return`${fmtClock(el)} / ${fmtClock(lim)}${g.completedAt?' · finished':''}`}
 function chrome(){
   if(view()!=='play')return;
   const st=$('#st');if(st)st.innerHTML=statusChip();
@@ -875,6 +876,7 @@ const ACT={
   amenu(){adminMenu()},
   logout(){logout()},
   menu(){modal({title:gname(),body:`<p class="muted">If this device changes, choose “Continue your journey” on the start screen and enter your group name to pick up where you left off.</p>
+    ${AUTH.ok()?'':`<p><a class="btn small ghost" href="#facilitator">${icon('lock',18)}Admin login (event team)</a></p>`}
     <label class="sw"><input type="checkbox" id="rmchk" ${reduced?'checked':''}> Reduce motion</label>`,
     actions:[{label:'Leave this device',cls:'warn',fn:()=>{modal({title:'Leave this device?',body:'<p>Your progress stays saved. To continue later, enter your group name on the start screen.</p>',actions:[{label:'Stay',cls:'ghost'},{label:'Leave device',cls:'warn',fn:()=>{P.unsubG?.();P.unsubC?.();LS.del(DEVICE);P.g=null;P.ctrl=null;P.ui={};P.screen='welcome';renderPlay()}}]});return false}},{label:'Done',cls:'primary',fn:()=>{reduced=$('#rmchk').checked;LS.set('smg:reduced',reduced);document.documentElement.classList.toggle('rm',reduced)}}]})}
 };
@@ -897,11 +899,12 @@ function onGroups(){const v=view();if(v==='dashboard')schedDash();else if(v==='f
 function schedDash(){if(D.pending)return;D.pending=true;const wait=Math.max(0,700-(now()-D.lastDraw));setTimeout(()=>{D.pending=false;D.lastDraw=now();drawDash()},wait)}
 function renderDash(){
   watchGroups();const d=ev().dashboard;D.tab=D.tab||d.view||'groups';
-  $('#app').innerHTML=`<div class="dash" id="dash"><div class="dhead"><button class="brand" data-act="home" aria-label="Home" style="font-size:18px;background:none;border:0;cursor:pointer;min-height:44px">${icon('ship',28)}<span>Mission Voyage 2027</span></button><h1 style="flex:1">Site Mission 2027 · Live voyage</h1>
+  $('#app').innerHTML=`<div class="dash" id="dash"><div class="dhead"><button class="brand" data-act="home" aria-label="Home" style="font-size:18px;background:none;border:0;cursor:pointer;min-height:44px">${icon('ship',28)}<span>Mission Voyage 2027</span></button><div style="flex:1"></div>
   <div class="tabs" role="tablist">${[['groups','Groups'],['missions','Missions'],['network','Network'],['leaderboard','Leaderboard']].map(([k,l])=>`<button role="tab" aria-selected="${D.tab===k}" data-dt="${k}">${l}</button>`).join('')}</div>
-  <button class="btn small ghost" id="dfs">${icon('expand',18)}Full screen</button>${AUTH.ok()?`<button class="btn small ghost" data-act="amenu">${icon('menu',18)}Admin menu</button>`:P.g?`<button class="btn small primary" data-act="backgame">${icon('back',18)}Back to our game</button>`:`<button class="btn small ghost" data-act="home">${icon('home',18)}Home</button>`}<span class="chip" id="dst"></span></div>
+  <button class="btn small ghost" id="dsnd" title="Sound for the final animation"></button><button class="btn small ghost" id="dfs">${icon('expand',18)}Full screen</button>${AUTH.ok()?`<button class="btn small ghost" data-act="amenu">${icon('menu',18)}Admin menu</button>`:P.g?`<button class="btn small primary" data-act="backgame">${icon('back',18)}Back to our game</button>`:`<button class="btn small ghost" data-act="home">${icon('home',18)}Home</button>`}${AUTH.ok()?'':`<a class="btn small ghost" href="#facilitator">${icon('lock',18)}Admin login</a>`}<span class="chip" id="dst"></span></div>
   <div class="stats" id="dstats"></div><div class="dbody" id="dbody"></div></div>`;
   $$('[data-dt]').forEach(b=>b.onclick=()=>{D.tab=b.dataset.dt;$$('[data-dt]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));drawDash()});
+  $('#dsnd').onclick=async()=>{VOICE.prime();if(SND.justUnlocked||!SND.on()){SND.justUnlocked=false;if(await SND.unlock()){setMute(false);chime()}else toast('This browser blocked sound.')}else{setMute(!SND.muted);if(!SND.muted)chime()}};updSoundUI();
   $('#dfs').onclick=()=>{const el=document.documentElement;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?.())?.catch?.(()=>toast('Full screen is not available here.'))};
   clearInterval(D.rot);const rs=+d.rotateSec||0;
   if(rs>0){D.rot=setInterval(()=>{const t=['groups','missions','network','leaderboard'];D.tab=t[(t.indexOf(D.tab)+1)%t.length];$$('[data-dt]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.dt===D.tab)));drawDash()},rs*1000);teardown.push(()=>clearInterval(D.rot))}
@@ -1013,7 +1016,8 @@ function drawFac(){
    <div class="row" style="margin-top:14px"><button class="btn primary" data-act="fFinal" ${A.ready&&E.finalAnimationEnabled?'':'disabled'}>${icon('sparkle',20)}Trigger final animation</button>
    <button class="btn" data-act="fReplay" ${L.finalTrigger?'':'disabled'}>${icon('refresh',18)}Replay on all screens</button>
    <button class="btn ghost" data-act="fPreview">${icon('play',18)}Preview on this screen only</button></div>
-   <p class="tiny" style="margin-top:6px">${!E.finalAnimationEnabled?'The final animation is switched off in the developer config. ':''}The trigger unlocks only when every counted group has completed all twelve Site Missions (technical exceptions count as complete${E.logic.exceptionsCount?'':' — currently off'}). It plays on the dashboard and on every finished group's device.</p></section>
+   ${!A.ready&&A.N?(()=>{const wait=A.inc.filter(g=>!g.ev.complete);return wait.length?`<div class="hint" style="margin-top:12px"><b>Waiting for ${wait.length} group${wait.length>1?'s':''} to finish:</b> ${wait.slice(0,12).map(g=>`${esc(g.name)} (${g.ev.done.length}/${g.ev.total})`).join(', ')}${wait.length>12?` and ${wait.length-12} more`:''}.<br><span class="tiny">For test or duplicate groups, untick <b>Counted</b> in the list below or remove them. For a group stuck because of a technical problem, record an <b>Exception</b>. To rehearse now, use <b>Preview on this screen only</b>.</span></div>`:''})():!A.N?`<div class="hint" style="margin-top:12px">No groups are counted yet, so the trigger stays locked. Use <b>Preview on this screen only</b> to rehearse.</div>`:''}
+   <p class="tiny" style="margin-top:6px">${!E.finalAnimationEnabled?'The final animation is switched off in the developer config. ':''}The trigger unlocks only when every counted group has completed all twelve Site Missions (technical exceptions count as complete${E.logic.exceptionsCount?'':' — currently off'}). It plays, with sound, on the dashboard, on every group's device and on this page. Before launching, check that the big screen's dashboard shows <b>Sound on</b>.</p></section>
   <section class="card panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Groups</h2><div class="row">
    <button class="btn small" data-act="fRecalc">${icon('refresh',16)}Recalculate completion</button><button class="btn small" data-act="fExport">${icon('copy',16)}Export results</button></div></div>
    <div class="row" style="margin:12px 0"><input class="input" id="fq" placeholder="Search group name" value="${esc(F.q)}" style="max-width:320px;min-height:44px">
@@ -1042,8 +1046,8 @@ const ADM={
     if(a==='ended'||a==='setup'){modal({title:a==='ended'?'End the event?':'Mark as not started?',body:`<p class="muted">${a==='ended'?'Groups can still see their progress, but the event shows as ended.':'Registered groups will wait in the harbor until you start the event.'}</p>`,actions:[{label:'Cancel',cls:'ghost'},{label:'Confirm',cls:'primary',fn:()=>setLive(patch)}]});return}
     setLive(patch)},
   fFilter(a){F.filter=a;drawFac()},
-  fFinal(){const A=aggregate();if(!A.ready)return;modal({title:'Launch the final animation?',body:`<p>All ${A.N} counted groups have completed all twelve Site Missions.</p><p class="muted">The animation will play on the live dashboard and on every finished group's device.</p>`,actions:[{label:'Not yet',cls:'ghost'},{label:'Launch the ship',cls:'primary',fn:async()=>{await setLive({finalTrigger:(lv().finalTrigger||0)+1,finalAt:now()});playFinal()}}]})},
-  fReplay(){setLive({finalTrigger:(lv().finalTrigger||0)+1,finalAt:now()});playFinal()},
+  fFinal(){const A=aggregate();if(!A.ready)return;modal({title:'Launch the final animation?',body:`<p>All ${A.N} counted groups have completed all twelve Site Missions.</p><p class="muted">The animation and its sound will play on the live dashboard and on every group's device.</p>`,actions:[{label:'Not yet',cls:'ghost'},{label:'Launch the ship',cls:'primary',fn:async()=>{const ft=(lv().finalTrigger||0)+1;D.finalSeen=ft;SND.unlock();VOICE.prime();playFinal();await setLive({finalTrigger:ft,finalAt:now()})}}]})},
+  fReplay(){const ft=(lv().finalTrigger||0)+1;D.finalSeen=ft;SND.unlock();VOICE.prime();playFinal();setLive({finalTrigger:ft,finalAt:now()})},
   fPreview(){playFinal()},
   fRelease(id){const g=gById(id);if(!g)return;modal({title:`Release ${g.name}?`,body:`<p>Use this when a group's device broke, ran out of battery or was swapped. The group can then continue on any device straight away, from “Continue your journey”. If the old device is still open, it stops when the new one takes over.</p>`,actions:[{label:'Cancel',cls:'ghost'},{label:'Release device',cls:'primary',fn:async()=>{await setCtrl(id,{releaseAt:now()});toast('Released. The group can continue on another device now.')}}]})},
   fRename(id){const g=gById(id);if(!g)return;modal({title:'Rename group',body:`<div class="field"><label for="rn">New name</label><input class="input" id="rn" maxlength="40" value="${esc(g.name)}"></div><p class="err" id="rnerr"></p>`,actions:[{label:'Cancel',cls:'ghost'},{label:'Rename',cls:'primary',fn:async m=>{
@@ -1265,7 +1269,74 @@ function finalMarkup(){
     <circle class="nl" cx="150" cy="-280" r="7" fill="#fff" filter="url(#fglow)"/><circle class="nl" cx="330" cy="-12" r="6" fill="#41f2a5" filter="url(#fglow)"/><circle class="nl" cx="6" cy="-12" r="6" fill="#ff5d6c" filter="url(#fglow)"/></g></g></svg>
   <div class="fin-t"><h1>Site Mission 2027 Activated</h1><p class="l1">ASC 2027</p><p class="l2">Ready. Rise. Win</p></div>
   <p class="fin-cap" id="fcap" aria-live="polite"></p>
-  <div class="fin-ctl"><button class="btn small" id="frep">${icon('refresh',18)}Replay</button><button class="btn small" id="ffs">${icon('expand',18)}Full screen</button><button class="btn small" id="fx">${icon('x',18)}Close</button></div>`;
+  <div class="fin-ctl"><button class="btn small" id="fsnd"></button><button class="btn small" id="frep">${icon('refresh',18)}Replay</button><button class="btn small" id="ffs">${icon('expand',18)}Full screen</button><button class="btn small" id="fx">${icon('x',18)}Close</button></div>`;
+}
+/* ================= finale sound: synthesised in the browser, no audio files =================
+   Browsers only allow sound after someone has clicked or tapped the page, so the audio is unlocked
+   on the first interaction. A screen nobody has touched (the big screen) shows an "Enable sound" button. */
+const SND={ctx:null,master:null,muted:LS.get('smg:mute')===true,k:1,startedAt:0,
+  ensure(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{this.ctx=new AC()}catch(e){return null}}return this.ctx},
+  unlock(){const c=this.ensure();if(!c)return Promise.resolve(false);if(c.state==='running')return Promise.resolve(true);
+    try{const b=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0)}catch(e){}
+    return c.resume().then(()=>c.state==='running').catch(()=>false)},
+  on(){return !!this.ctx&&this.ctx.state==='running'}};
+['pointerdown','keydown','touchend'].forEach(t=>addEventListener(t,()=>{if(!SND.on()&&SND.ensure()){SND.justUnlocked=true;clearTimeout(SND.ju);SND.ju=setTimeout(()=>{SND.justUnlocked=false},1500);SND.unlock().then(updSoundUI)}},{capture:true,passive:true}));
+/* closing voice: the device's built-in speech voice (Web Speech API), unlocked by the same first tap */
+const VOICE={primed:false,
+  pick(){const vs=(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang));
+    for(const r of[/Natural|Neural|Online/i,/Google UK English Male/i,/Google US English/i,/Daniel|Arthur|Alex|Aaron|Guy/i,/Samantha|Karen|Moira|Aria/i]){const v=vs.find(x=>r.test(x.name));if(v)return v}return vs[0]||null},
+  prime(){try{const ss=window.speechSynthesis;if(!ss||this.primed)return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u);this.primed=true}catch(e){}},
+  say(text,o={}){try{const ss=window.speechSynthesis;if(!ss||SND.muted)return;const u=new SpeechSynthesisUtterance(text);const v=this.pick();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+    u.rate=o.rate||.86;u.pitch=o.pitch||.92;u.volume=1;ss.speak(u)}catch(e){}},
+  stop(){try{window.speechSynthesis?.cancel()}catch(e){}}};
+try{window.speechSynthesis?.getVoices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+['pointerdown','keydown','touchend'].forEach(t=>addEventListener(t,()=>VOICE.prime(),{capture:true,passive:true}));
+function updSoundUI(){
+  const d=$('#dsnd');if(d){const on=SND.on();d.classList.toggle('warn',!on);d.innerHTML=on?`${icon(SND.muted?'mute':'volume',18)}${SND.muted?'Sound muted':'Sound on'}`:`${icon('mute',18)}Enable sound`}
+  const f=$('#fsnd');if(f){const on=SND.on();f.innerHTML=!on?`${icon('mute',18)}Enable sound`:SND.muted?`${icon('mute',18)}Unmute`:`${icon('volume',18)}Mute`}}
+function stopSound(fade=.3){const c=SND.ctx,g=SND.master;if(!c||!g)return;SND.master=null;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0.0001,c.currentTime,Math.max(.01,fade/3))}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},(fade+.4)*1000)}
+function setMute(m){SND.muted=m;LS.set('smg:mute',m);if(m)VOICE.stop();const c=SND.ctx,g=SND.master;if(c&&g){g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(m?0.0001:.8,c.currentTime,.05)}updSoundUI()}
+function chime(){const c=SND.ctx;if(!SND.on()||SND.muted)return;const t=c.currentTime+.02;[[784,0],[1046.5,.12]].forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.15,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.8);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.9)})}
+/* the soundtrack follows the animation steps; offset = ms already elapsed (to join late) */
+function finaleSound(offset=0){
+  const c=SND.ctx;if(!SND.on())return;stopSound(.05);
+  const k=SND.k,now=c.currentTime,t0=now+.06-offset/1000,T=ms=>t0+ms*k/1000,L=(a,b)=>(b-a)*k/1000;
+  const out=c.createGain();out.gain.value=SND.muted?0.0001:.8;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;out.connect(comp);comp.connect(c.destination);SND.master=out;
+  const echo=c.createDelay(1);echo.delayTime.value=.34;const fb=c.createGain();fb.gain.value=.32;echo.connect(fb);fb.connect(echo);echo.connect(out);
+  const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const env=(g,st,a,pk,dur,rel)=>{g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(pk,st+a);g.gain.setValueAtTime(pk,Math.max(st+a,st+dur-rel));g.gain.exponentialRampToValueAtTime(.0001,st+dur)};
+  const tone=(f,st,dur,pk,o={})=>{if(st+dur<now)return;const os=c.createOscillator(),g=c.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,st);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,st+(o.glide||dur));if(o.detune)os.detune.value=o.detune;
+    env(g,st,o.a||.01,pk,dur,Math.min(o.r||dur*.8,dur));let node=os;if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.lp,st);if(o.lpTo)fl.frequency.exponentialRampToValueAtTime(o.lpTo,st+dur*.7);os.connect(fl);node=fl}
+    node.connect(g);g.connect(out);if(o.echo)g.connect(echo);os.start(Math.max(st,now));os.stop(st+dur+.05)};
+  const noise=(st,dur,pk,o={})=>{if(st+dur<now)return;const src=c.createBufferSource();src.buffer=nb;src.loop=true;const fl=c.createBiquadFilter();fl.type=o.type||'lowpass';fl.frequency.setValueAtTime(o.f0||800,st);if(o.f1)fl.frequency.exponentialRampToValueAtTime(o.f1,st+(o.sweep||dur));fl.Q.value=o.q||.7;
+    const g=c.createGain();env(g,st,o.a||.2,pk,dur,o.r||dur*.5);src.connect(fl);fl.connect(g);g.connect(out);
+    if(o.lfo){const lf=c.createOscillator(),lg=c.createGain();lf.frequency.value=o.lfo;lg.gain.value=pk*.6;lf.connect(lg);lg.connect(g.gain);lf.start(Math.max(st,now));lf.stop(st+dur+.05)}
+    src.start(Math.max(st,now),Math.random()*1.5);src.stop(st+dur+.05)};
+  const bell=(f,st,pk)=>{tone(f,st,2.4,pk,{a:.005,r:2.3,echo:true});tone(f*2.01,st,1.3,pk*.32,{a:.005,r:1.2});tone(f*3.03,st,.7,pk*.14,{a:.005,r:.6})};
+  // 1 radar + ambience: low drone and calm sea
+  tone(55,T(0),L(0,17000),.11,{type:'triangle',a:3,r:3.5});tone(82.41,T(0),L(0,17000),.07,{type:'triangle',a:4,r:3.5,detune:4});
+  noise(T(0),L(0,33000),.035,{f0:450,a:3,r:6,lfo:.12});
+  for(let ms=300;ms<14500*k;ms+=3200){const st=t0+ms/1000;tone(1318.5,st,.55,.1,{a:.004,r:.5,echo:true});tone(659.25,st,.35,.04,{a:.004,r:.3})}
+  // 2 every team's energy flows in: rising shimmer and sparkles
+  noise(T(2500),L(2500,5000),.07,{type:'bandpass',f0:300,f1:4200,q:2.5,a:.4,r:.8});
+  for(let i=0;i<18;i++){const ms=2600+i*125+Math.random()*80;tone(1500+Math.random()*2200,T(ms),.16,.03,{a:.004,r:.15})}
+  // 3 E, P, I, C connect: four bells building a chord, each with a soft thump
+  [523.25,659.25,783.99,1046.5].forEach((f,i)=>{const ms=5000+i*1500;bell(f,T(ms),.17);tone(110,T(ms),.35,.14,{to:55})});
+  // 4 power up: filtered sweep and a deep boom
+  tone(55,T(11000),1.8,.13,{type:'sawtooth',to:220,glide:1.6,lp:160,lpTo:2600,a:.05,r:.6});tone(48,T(11000),2,.32,{to:30,a:.01,r:1.8});
+  // 5 sails unfurl: whoosh
+  noise(T(12500),1.5,.12,{type:'bandpass',f0:500,f1:2600,q:1.2,a:.35,r:.9});
+  // 6 set sail: warm major pad, stronger waves and wind
+  [130.81,164.81,196,261.63].forEach((f,i)=>{tone(f,T(13800),L(13800,33000),.045,{type:'triangle',a:1.8,r:5,detune:-5});tone(f,T(13800),L(13800,33000),.03,{type:'sine',a:2.2,r:5,detune:6})});
+  noise(T(14500),L(14500,33000),.09,{f0:800,a:3,r:6,lfo:.18});noise(T(14700),2.2,.08,{type:'bandpass',f0:1200,f1:400,q:.8,a:.6,r:1.2});
+  // 7 aurora: high shimmer
+  [1046.5,1318.5,1567.98].forEach((f,i)=>tone(f,T(17500+i*400),L(17500,33000),.018,{a:3,r:5,detune:(i-1)*7}));
+  // 8 finale: boom and bright chord
+  tone(65.41,T(22500),3.2,.38,{to:40,a:.01,r:3});noise(T(22450),1.2,.07,{type:'bandpass',f0:3000,f1:800,q:.7,a:.02,r:1.1});
+  [261.63,329.63,392,523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(f,T(22500+i*70),.13));
+  [130.81,196,261.63,329.63].forEach(f=>tone(f,T(22500),L(22500,33000),.05,{type:'triangle',a:.4,r:5}));
+  // fade out at the end
+  if(!SND.muted){const a=Math.max(now,T(23200));out.gain.setValueAtTime(.8,a);out.gain.linearRampToValueAtTime(.4,a+.6);out.gain.setValueAtTime(.4,Math.max(a+.7,T(28800)));out.gain.linearRampToValueAtTime(.0001,Math.max(a+.8,T(34000)))}
 }
 function playFinal(){
   const el=$('#final');FIN.timers.forEach(clearTimeout);FIN.timers=[];
@@ -1275,11 +1346,13 @@ function playFinal(){
     ['c1',5000,cs[0]+' connected to the ship.'],['c2',6500,cs[1]+' connected to the ship.'],['c3',8000,cs[2]+' connected to the ship.'],['c4',9500,cs[3]+' connected to the ship.'],
     ['s-power',11000,'All four connected. The ship powers up.'],['s-sail',12500,'The sails unfurl.'],['s-go',14500,'The ship sets sail toward the horizon.'],['s-aurora',17500,'Aurora lights fill the sky and the sea.'],
     ['s-end',22500,'Site Mission 2027 Activated. ASC 2027. Ready. Rise. Win']];
-  const k=reduced?.45:1;
+  const k=reduced?.45:1;SND.k=k;SND.startedAt=Date.now();VOICE.stop();if(SND.on())finaleSound(0);updSoundUI();
+  FIN.timers.push(setTimeout(()=>VOICE.say('Annual Site Convention 2027.'),(22500+900)*k),setTimeout(()=>VOICE.say('Ready. Rise. Win.',{rate:.8}),(22500+3600)*k));
   steps.forEach(([cls,t,cap])=>FIN.timers.push(setTimeout(()=>{el.classList.add(cls);const c=$('#fcap');if(c)c.textContent=cap},t*k+60)));
   $('#frep').onclick=()=>playFinal();
+  $('#fsnd').onclick=async()=>{VOICE.prime();if(SND.justUnlocked||!SND.on()){SND.justUnlocked=false;if(await SND.unlock()){setMute(false);finaleSound(Date.now()-SND.startedAt)}else toast('This browser blocked sound.')}else setMute(!SND.muted)};
   $('#ffs').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?.())?.catch?.(()=>toast('Full screen is not available here.'))};
-  $('#fx').onclick=()=>{FIN.timers.forEach(clearTimeout);el.hidden=true;el.innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+  $('#fx').onclick=()=>{FIN.timers.forEach(clearTimeout);stopSound(.6);VOICE.stop();el.hidden=true;el.innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
   setTimeout(()=>$('#fx')?.focus(),100);
 }
 
@@ -1290,7 +1363,7 @@ function onLive(d){
   const prev=S.live?.finalTrigger;S.live=d;S.liveOk=true;S.lastUpdate=now();
   const ft=d?.finalTrigger||0;
   if(D.finalSeen===null)D.finalSeen=ft;
-  else if(ft>D.finalSeen){D.finalSeen=ft;const v=view();if(ev().finalAnimationEnabled&&(v==='dashboard'||(v==='play'&&P.g&&evalGroup(P.g).complete)))playFinal()}
+  else if(ft>D.finalSeen){D.finalSeen=ft;const v=view();if(ev().finalAnimationEnabled&&(v==='dashboard'||v==='play'||v==='facilitator'))playFinal()}
   refreshView();
 }
 function refreshView(){const v=view();if(v==='play')rerender();else if(v==='dashboard')schedDash();else if(v==='facilitator')schedFac();else if(v==='developer'&&!DV.dirty&&!DV.setDirty&&!$('#dev:focus-within'))renderDev()}
