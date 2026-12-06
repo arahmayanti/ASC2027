@@ -1284,20 +1284,38 @@ const SND={ctx:null,master:null,muted:LS.get('smg:mute')===true,k:1,startedAt:0,
 /* closing voice: the device's built-in speech voice (Web Speech API), unlocked by the same first tap */
 const VOICE={primed:false,timers:[],
   /* prefer a male English voice, most natural first; fall back to any English voice */
-  pick(){const vs=(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;
+  pick(o={}){let vs=(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang));if(o.local)vs=vs.filter(v=>v.localService);if(!vs.length)return null;
     const MALE=/\b(male|Guy|Andrew|Brian|Christopher|Eric|Roger|Steffan|Davis|Tony|Jason|Ryan|Thomas|Liam|William|Prabhat|David|Mark|George|James|Daniel|Alex|Aaron|Arthur|Fred|Tom|Oliver|Gordon|Lee|Rishi|Evan|Nathan|Reed|Ralph|Albert)\b/i;
     const FEMALE=/(female|Aria|Jenny|Michelle|Ana\b|Emma|Sonia|Libby|Natasha|Clara|Samantha|Karen|Moira|Tessa|Fiona|Victoria|Zira|Hazel|Susan|Catherine|Serena|Kate|Allison|Ava|Nicky|Google US English)/i;
     const nat=v=>/Natural|Neural|Online|Enhanced|Premium/i.test(v.name),m=v=>MALE.test(v.name)&&!FEMALE.test(v.name);
     return vs.find(v=>m(v)&&nat(v))||vs.find(m)||vs.find(v=>!FEMALE.test(v.name))||vs[0]},
   prime(){try{const ss=window.speechSynthesis;if(!ss||this.primed)return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u);this.primed=true}catch(e){}},
-  make(text,o={}){const u=new SpeechSynthesisUtterance(text);const v=this.pick();if(v){try{u.voice=v}catch(e){}u.lang=v.lang}else u.lang='en-US';u.rate=o.rate||1;u.pitch=o.pitch||1;u.volume=1;return u},
-  say(text,o={}){try{const ss=window.speechSynthesis;if(!ss||SND.muted)return;const u=this.make(text,o);if(o.onstart)u.onstart=o.onstart;ss.speak(u)}catch(e){}},
+  last:null,cur:null,preferLocal:false,
+  make(text,o={},attempt=0){const u=new SpeechSynthesisUtterance(text);const v=attempt===0?(this.preferLocal?(this.pick({local:true})||this.pick()):this.pick()):attempt===1?this.pick({local:true}):null;if(v){try{u.voice=v}catch(e){}u.lang=v.lang}else u.lang='en-US';u.rate=o.rate||1;u.pitch=o.pitch||1;u.volume=1;u._vname=v?v.name:'browser default voice';return u},
+  /* speak one line; if the chosen voice does not start (e.g. an online voice blocked by the network), retry with a voice stored on the device, then the browser default */
+  speakOne(text,o={},attempt=0){const ss=window.speechSynthesis;if(!ss){this.last={ok:false,reason:'unsupported'};o.onend&&o.onend();return}
+    try{ss.resume()}catch(e){}
+    let started=false,ended=false;const u=this.make(text,o,attempt);this.cur=u;
+    const fin=()=>{if(ended)return;ended=true;o.onend&&o.onend()};
+    const retry=()=>{if(started||ended)return;if(attempt===0)this.preferLocal=true;if(attempt<2){ended=true;try{ss.cancel()}catch(e){}this.timers.push(setTimeout(()=>this.speakOne(text,o,attempt+1),80))}else{this.last={ok:false,reason:'silent',name:u._vname};fin()}};
+    u.onstart=()=>{started=true;this.last={ok:true,name:u._vname,fallback:attempt>0};try{o.onstart&&o.onstart()}catch(e){}};
+    u.onend=fin;u.onerror=()=>{started?fin():retry()};
+    try{ss.speak(u)}catch(e){retry();return}
+    this.timers.push(setTimeout(()=>{if(!started&&!ended&&!ss.speaking)retry()},attempt===0?1800:1400));
+    this.timers.push(setTimeout(()=>{if(!started&&!ended)retry()},attempt===0?3000:2400))},
+  say(text,o={}){if(SND.muted)return;this.speakOne(text,o)},
   /* speak short calls one after another with a small gap; each call can fire an effect as it starts */
-  seq(items,gap=220){const ss=window.speechSynthesis;if(!ss||SND.muted)return;let i=0;const next=()=>{if(i>=items.length||SND.muted)return;const it=items[i++];let done=false;
+  seq(items,gap=220){if(SND.muted)return;let i=0;const next=()=>{if(i>=items.length||SND.muted)return;const it=items[i++];let done=false;
       const go=()=>{if(done)return;done=true;this.timers.push(setTimeout(next,gap))};
-      try{const u=this.make(it.text,it);u.onstart=()=>{try{it.onstart&&it.onstart()}catch(e){}};u.onend=go;u.onerror=go;ss.speak(u)}catch(e){go();return}
-      this.timers.push(setTimeout(go,it.max||1800))};next()},
-  stop(){this.timers.forEach(clearTimeout);this.timers=[];try{window.speechSynthesis?.cancel()}catch(e){}}};
+      this.speakOne(it.text,{...it,onend:go})};next()},
+  /* the Test voice button: speak the closing lines now and report which voice played */
+  test(){this.prime();this.stop();this.last=null;if(!window.speechSynthesis){toast('This browser cannot speak. Please use Microsoft Edge or Google Chrome.');return}
+    const wasMuted=SND.muted;if(wasMuted)SND.muted=false;
+    this.say('Annual Site Convention, twenty twenty-seven!',{rate:1.04,pitch:1.08,onend:()=>{this.timers.push(setTimeout(()=>{this.seq([{text:'Ready!',rate:1.05,pitch:1.02},{text:'Rise!',rate:1.05,pitch:1.14},{text:'Win!',rate:.98,pitch:1.26}],260);if(wasMuted)SND.muted=true},200))}});
+    this.timers.push(setTimeout(()=>{const l=this.last||{};
+      if(l.ok)modal({title:'Voice is working',body:`<p>Speaking with <b>${esc(l.name)}</b>${l.fallback?' (the online voice was blocked, so a voice stored on this device was used)':''}.</p><p class="muted">If you still hear nothing, turn up the laptop volume and check the browser tab isn't muted.</p>`,actions:[{label:'OK',cls:'primary'}]});
+      else modal({title:'No voice could be played',body:`<p>The browser tried ${esc(l.name||'its voices')} but nothing played.</p><ul><li>Turn up the laptop volume and check the browser tab isn't muted (right-click the tab).</li><li>On a work laptop, the network may block online voices. Windows: Settings → Time &amp; language → Speech → install an English voice.</li><li>Try Microsoft Edge or Google Chrome.</li></ul>`,actions:[{label:'OK',cls:'primary'}]})},7000))},
+  stop(){this.timers.forEach(clearTimeout);this.timers=[];try{window.speechSynthesis?.cancel();window.speechSynthesis?.resume()}catch(e){}}};
 /* celebration hit under each call: drum boom, snare burst and a bright chord stab, rising each time */
 function hit(n=0){const c=SND.ctx,out=SND.master;if(!SND.on()||SND.muted||!out)return;const t=c.currentTime+.01;
   const tone=(f,st,dur,pk,type='sine',to)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,st);if(to)o.frequency.exponentialRampToValueAtTime(to,st+dur);g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(pk,st+.008);g.gain.exponentialRampToValueAtTime(.0001,st+dur);o.connect(g);g.connect(out);o.start(st);o.stop(st+dur+.05)};
@@ -1306,7 +1324,6 @@ function hit(n=0){const c=SND.ctx,out=SND.master;if(!SND.on()||SND.muted||!out)r
   const src=c.createBufferSource(),hp=c.createBiquadFilter(),g=c.createGain();src.buffer=nb;hp.type='highpass';hp.frequency.value=1800;g.gain.value=.45;src.connect(hp);hp.connect(g);g.connect(out);src.start(t);
   const base=[523.25,659.25,783.99].map(f=>f*Math.pow(2,n*2/12));base.forEach(f=>{tone(f,t,.7,.16,'triangle');tone(f*2,t,.35,.05,'sine')})}
 try{window.speechSynthesis?.getVoices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
-['pointerdown','keydown','touchend'].forEach(t=>addEventListener(t,()=>VOICE.prime(),{capture:true,passive:true}));
 function updSoundUI(){
   const d=$('#dsnd');if(d){const on=SND.on();d.classList.toggle('warn',!on);d.innerHTML=on?`${icon(SND.muted?'mute':'volume',18)}${SND.muted?'Sound muted':'Sound on'}`:`${icon('mute',18)}Enable sound`}
   const f=$('#fsnd');if(f){const on=SND.on();f.innerHTML=!on?`${icon('mute',18)}Enable sound`:SND.muted?`${icon('mute',18)}Unmute`:`${icon('volume',18)}Mute`}}
@@ -1352,7 +1369,7 @@ function finaleSound(offset=0){
   [261.63,329.63,392,523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(f,T(22500+i*70),.13));
   [130.81,196,261.63,329.63].forEach(f=>tone(f,T(22500),L(22500,33000),.05,{type:'triangle',a:.4,r:5}));
   // fade out at the end
-  if(!SND.muted){const a=Math.max(now,T(23200));out.gain.setValueAtTime(.8,a);out.gain.linearRampToValueAtTime(.4,a+.6);out.gain.setValueAtTime(.4,Math.max(a+.7,T(28800)));out.gain.linearRampToValueAtTime(.0001,Math.max(a+.8,T(34000)))}
+  if(!SND.muted){out.gain.setValueAtTime(.8,Math.max(now,T(28000)));out.gain.linearRampToValueAtTime(.0001,Math.max(now+.1,T(33500)))}
 }
 function playFinal(){
   const el=$('#final');FIN.timers.forEach(clearTimeout);FIN.timers=[];
@@ -1363,7 +1380,6 @@ function playFinal(){
     ['s-power',11000,'All four connected. The ship powers up.'],['s-sail',12500,'The sails unfurl.'],['s-go',14500,'The ship sets sail toward the horizon.'],['s-aurora',17500,'Aurora lights fill the sky and the sea.'],
     ['s-end',22500,'Site Mission 2027 Activated. ASC 2027. Ready. Rise. Win']];
   const k=reduced?.45:1;SND.k=k;SND.startedAt=Date.now();VOICE.stop();if(SND.on())finaleSound(0);updSoundUI();
-  FIN.timers.push(setTimeout(()=>VOICE.say('Annual Site Convention, twenty twenty-seven!',{rate:1.04,pitch:1.08}),(22500+800)*k),setTimeout(()=>VOICE.seq([{text:'Ready!',rate:1.05,pitch:1.02,onstart:()=>hit(0)},{text:'Rise!',rate:1.05,pitch:1.14,onstart:()=>hit(1)},{text:'Win!',rate:.98,pitch:1.26,max:2200,onstart:()=>hit(2)}],260),(22500+3500)*k));
   steps.forEach(([cls,t,cap])=>FIN.timers.push(setTimeout(()=>{el.classList.add(cls);const c=$('#fcap');if(c)c.textContent=cap},t*k+60)));
   $('#frep').onclick=()=>playFinal();
   $('#fsnd').onclick=async()=>{VOICE.prime();if(SND.justUnlocked||!SND.on()){SND.justUnlocked=false;if(await SND.unlock()){setMute(false);finaleSound(Date.now()-SND.startedAt)}else toast('This browser blocked sound.')}else setMute(!SND.muted)};
