@@ -1282,13 +1282,29 @@ const SND={ctx:null,master:null,muted:LS.get('smg:mute')===true,k:1,startedAt:0,
   on(){return !!this.ctx&&this.ctx.state==='running'}};
 ['pointerdown','keydown','touchend'].forEach(t=>addEventListener(t,()=>{if(!SND.on()&&SND.ensure()){SND.justUnlocked=true;clearTimeout(SND.ju);SND.ju=setTimeout(()=>{SND.justUnlocked=false},1500);SND.unlock().then(updSoundUI)}},{capture:true,passive:true}));
 /* closing voice: the device's built-in speech voice (Web Speech API), unlocked by the same first tap */
-const VOICE={primed:false,
-  pick(){const vs=(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang));
-    for(const r of[/Natural|Neural|Online/i,/Google UK English Male/i,/Google US English/i,/Daniel|Arthur|Alex|Aaron|Guy/i,/Samantha|Karen|Moira|Aria/i]){const v=vs.find(x=>r.test(x.name));if(v)return v}return vs[0]||null},
+const VOICE={primed:false,timers:[],
+  /* prefer a male English voice, most natural first; fall back to any English voice */
+  pick(){const vs=(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;
+    const MALE=/\b(male|Guy|Andrew|Brian|Christopher|Eric|Roger|Steffan|Davis|Tony|Jason|Ryan|Thomas|Liam|William|Prabhat|David|Mark|George|James|Daniel|Alex|Aaron|Arthur|Fred|Tom|Oliver|Gordon|Lee|Rishi|Evan|Nathan|Reed|Ralph|Albert)\b/i;
+    const FEMALE=/(female|Aria|Jenny|Michelle|Ana\b|Emma|Sonia|Libby|Natasha|Clara|Samantha|Karen|Moira|Tessa|Fiona|Victoria|Zira|Hazel|Susan|Catherine|Serena|Kate|Allison|Ava|Nicky|Google US English)/i;
+    const nat=v=>/Natural|Neural|Online|Enhanced|Premium/i.test(v.name),m=v=>MALE.test(v.name)&&!FEMALE.test(v.name);
+    return vs.find(v=>m(v)&&nat(v))||vs.find(m)||vs.find(v=>!FEMALE.test(v.name))||vs[0]},
   prime(){try{const ss=window.speechSynthesis;if(!ss||this.primed)return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u);this.primed=true}catch(e){}},
-  say(text,o={}){try{const ss=window.speechSynthesis;if(!ss||SND.muted)return;const u=new SpeechSynthesisUtterance(text);const v=this.pick();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
-    u.rate=o.rate||.86;u.pitch=o.pitch||.92;u.volume=1;ss.speak(u)}catch(e){}},
-  stop(){try{window.speechSynthesis?.cancel()}catch(e){}}};
+  make(text,o={}){const u=new SpeechSynthesisUtterance(text);const v=this.pick();if(v){try{u.voice=v}catch(e){}u.lang=v.lang}else u.lang='en-US';u.rate=o.rate||1;u.pitch=o.pitch||1;u.volume=1;return u},
+  say(text,o={}){try{const ss=window.speechSynthesis;if(!ss||SND.muted)return;const u=this.make(text,o);if(o.onstart)u.onstart=o.onstart;ss.speak(u)}catch(e){}},
+  /* speak short calls one after another with a small gap; each call can fire an effect as it starts */
+  seq(items,gap=220){const ss=window.speechSynthesis;if(!ss||SND.muted)return;let i=0;const next=()=>{if(i>=items.length||SND.muted)return;const it=items[i++];let done=false;
+      const go=()=>{if(done)return;done=true;this.timers.push(setTimeout(next,gap))};
+      try{const u=this.make(it.text,it);u.onstart=()=>{try{it.onstart&&it.onstart()}catch(e){}};u.onend=go;u.onerror=go;ss.speak(u)}catch(e){go();return}
+      this.timers.push(setTimeout(go,it.max||1800))};next()},
+  stop(){this.timers.forEach(clearTimeout);this.timers=[];try{window.speechSynthesis?.cancel()}catch(e){}}};
+/* celebration hit under each call: drum boom, snare burst and a bright chord stab, rising each time */
+function hit(n=0){const c=SND.ctx,out=SND.master;if(!SND.on()||SND.muted||!out)return;const t=c.currentTime+.01;
+  const tone=(f,st,dur,pk,type='sine',to)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,st);if(to)o.frequency.exponentialRampToValueAtTime(to,st+dur);g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(pk,st+.008);g.gain.exponentialRampToValueAtTime(.0001,st+dur);o.connect(g);g.connect(out);o.start(st);o.stop(st+dur+.05)};
+  tone(90,t,.55,.9,'sine',42);
+  const nb=c.createBuffer(1,c.sampleRate*.3,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const src=c.createBufferSource(),hp=c.createBiquadFilter(),g=c.createGain();src.buffer=nb;hp.type='highpass';hp.frequency.value=1800;g.gain.value=.45;src.connect(hp);hp.connect(g);g.connect(out);src.start(t);
+  const base=[523.25,659.25,783.99].map(f=>f*Math.pow(2,n*2/12));base.forEach(f=>{tone(f,t,.7,.16,'triangle');tone(f*2,t,.35,.05,'sine')})}
 try{window.speechSynthesis?.getVoices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 ['pointerdown','keydown','touchend'].forEach(t=>addEventListener(t,()=>VOICE.prime(),{capture:true,passive:true}));
 function updSoundUI(){
@@ -1347,7 +1363,7 @@ function playFinal(){
     ['s-power',11000,'All four connected. The ship powers up.'],['s-sail',12500,'The sails unfurl.'],['s-go',14500,'The ship sets sail toward the horizon.'],['s-aurora',17500,'Aurora lights fill the sky and the sea.'],
     ['s-end',22500,'Site Mission 2027 Activated. ASC 2027. Ready. Rise. Win']];
   const k=reduced?.45:1;SND.k=k;SND.startedAt=Date.now();VOICE.stop();if(SND.on())finaleSound(0);updSoundUI();
-  FIN.timers.push(setTimeout(()=>VOICE.say('Annual Site Convention 2027.'),(22500+900)*k),setTimeout(()=>VOICE.say('Ready. Rise. Win.',{rate:.8}),(22500+3600)*k));
+  FIN.timers.push(setTimeout(()=>VOICE.say('Annual Site Convention, twenty twenty-seven!',{rate:1.04,pitch:1.08}),(22500+800)*k),setTimeout(()=>VOICE.seq([{text:'Ready!',rate:1.05,pitch:1.02,onstart:()=>hit(0)},{text:'Rise!',rate:1.05,pitch:1.14,onstart:()=>hit(1)},{text:'Win!',rate:.98,pitch:1.26,max:2200,onstart:()=>hit(2)}],260),(22500+3500)*k));
   steps.forEach(([cls,t,cap])=>FIN.timers.push(setTimeout(()=>{el.classList.add(cls);const c=$('#fcap');if(c)c.textContent=cap},t*k+60)));
   $('#frep').onclick=()=>playFinal();
   $('#fsnd').onclick=async()=>{VOICE.prime();if(SND.justUnlocked||!SND.on()){SND.justUnlocked=false;if(await SND.unlock()){setMute(false);finaleSound(Date.now()-SND.startedAt)}else toast('This browser blocked sound.')}else setMute(!SND.muted)};
