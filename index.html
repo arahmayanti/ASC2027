@@ -203,10 +203,10 @@ details.sec .in{padding:18px 20px;display:grid;gap:14px}
 .lbwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px;max-height:100%;overflow:auto}
 .lb{padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(8,26,58,.9);align-self:start}
 .lb h3{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:18px}.lb h3 .ic{color:var(--cyan)}
-.lbr{display:grid;grid-template-columns:44px minmax(0,1fr) auto 70px;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);margin-bottom:8px;background:rgba(5,15,36,.55)}
+.lbr{display:grid;grid-template-columns:44px minmax(0,1fr) auto 100px;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);margin-bottom:8px;background:rgba(5,15,36,.55)}
 .lbr .rk{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-weight:800;background:rgba(255,255,255,.08)}
 .lbr.top{border-color:var(--m);box-shadow:0 0 24px -10px var(--m)}.lbr.top .rk{background:var(--m);color:#03122b}.lbr.top b{font-size:17px}
-.lbr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbr .lt{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--soft);white-space:nowrap}.lbr .ld{font-family:var(--disp);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.lbr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbr .lt{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--soft);white-space:nowrap}.lbr .ld{display:flex;gap:5px;align-items:center;justify-content:flex-end;font-size:18px;color:var(--cyan);font-family:var(--disp);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .lbs{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid rgba(34,64,122,.5);font-size:14px}
 .lbs b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.lbs i{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.lbs i b{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green))}.lbs span{text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
 @media(max-width:900px){.lbwrap{grid-template-columns:1fr}}
@@ -927,8 +927,8 @@ function drawDash(){
   if(view()!=='dashboard'||!$('#dbody'))return;
   const A=aggregate(),showPct=ev().dashboard.showPercent;
   $('#dst').innerHTML=dashChip();
-  const first=finishers(A)[0];
-  $('#dstats').innerHTML=(first?`<div class="stat" style="border-color:#ffd166"><b style="color:#ffd166">${esc(label(first))}</b><span>first to finish</span></div>`:'')+[[A.N,'groups sailing'],[A.inProg,'in progress'],[A.completed,'ships ready'],[`${A.fullCount}/${A.mstat.length||12}`,'missions fully activated'],...(showPct?[[A.overall+'%','overall voyage']]:[])].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('')+(A.ready?`<div class="ready">${icon('sparkle',20)}Every ship is ready · awaiting launch</div>`:'');
+  const first=fastest(A)[0];
+  $('#dstats').innerHTML=(first?`<div class="stat" style="border-color:#ffd166"><b style="color:#ffd166">${esc(label(first))}</b><span>fastest voyage · ${fmtClock(voyDur(first))}</span></div>`:'')+[[A.N,'groups sailing'],[A.inProg,'in progress'],[A.completed,'ships ready'],[`${A.fullCount}/${A.mstat.length||12}`,'missions fully activated'],...(showPct?[[A.overall+'%','overall voyage']]:[])].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('')+(A.ready?`<div class="ready">${icon('sparkle',20)}Every ship is ready · awaiting launch</div>`:'');
   const body=$('#dbody');
   if(!CT.all().length){body.innerHTML=`<div class="empty">${icon('book',36)}<p>Mission content has not been published yet.</p></div>`;return}
   if(!A.gs.length){body.innerHTML=`<div class="empty">${icon('anchor',40)}<h2>Waiting for the first ships</h2><p>Groups appear here as soon as they register.</p></div>`;return}
@@ -946,13 +946,15 @@ function dashGroups(A,showPct){
     return`<div class="gt s-${st} ${e.idle?'idle':''}" title="${esc(g.name)}: ${e.done.length} of ${e.total} missions${g.include===false?' (not counted)':''}"><span class="mk">${mk}</span><b>${esc(label(g))}${g.include===false?' <span class="tiny">·late</span>':''}</b><span class="sub">${e.idle?`<span style="color:var(--amber)">Idle · </span>`:''}${sub}</span>
     <span class="pips">${cats.map(c=>{const col=safeColor(c.color),dn=e.catsDone.includes(c.id),isCur=g.currentCategory===c.id;return`<i style="${dn?`background:${col};color:#03122b;border-color:${col}`:isCur?`border-color:${col};color:${col}`:''}" aria-label="${esc(c.code)} ${dn?'complete':isCur?'current':'not complete'}">${esc(c.code)}${dn?'✓':''}</i>`}).join('')}</span></div>`}).join('')}</div>${leg}`;
 }
+const voyStart=g=>Math.max(g.registeredAt||0,lv().startedAt||0)||g.registeredAt||0;const voyDur=g=>(g.completedAt||0)-voyStart(g);
+function fastest(A){return finishers(A).slice().sort((a,b)=>voyDur(a)-voyDur(b)||(a.completedAt||0)-(b.completedAt||0))}
 function finishers(A){return A.gs.filter(g=>g.ev.complete&&!g.ev.exc).sort((a,b)=>(a.completedAt||a.lastActivity||0)-(b.completedAt||b.lastActivity||0))}
 function dashLeader(A){
-  const start=g=>Math.max(g.registeredAt||0,lv().startedAt||0)||g.registeredAt||0;
-  const fin=finishers(A),exc=A.gs.filter(g=>g.ev.complete&&g.ev.exc);
+  const dur=voyDur;
+  const fin=fastest(A),exc=A.gs.filter(g=>g.ev.complete&&g.ev.exc);
   const sail=A.gs.filter(g=>!g.ev.complete).sort((a,b)=>b.ev.done.length-a.ev.done.length||(a.registeredAt||0)-(b.registeredAt||0));
   const medal=['#ffd166','#dfe7f1','#e3a86b'];
-  return`<div class="lbwrap"><section class="lb"><h3>${icon('flag',20)}Finish order</h3>${fin.length?fin.map((g,i)=>`<div class="lbr ${i<3?'top':''}" style="${i<3?`--m:${medal[i]}`:''}"><span class="rk">${i+1}</span><b>${esc(label(g))}</b><span class="lt" title="Finished at">${icon('clock',14)}${fmtTime(g.completedAt)}</span><span class="ld" title="Voyage time">${g.completedAt?fmtClock(g.completedAt-start(g)):''}</span></div>`).join(''):`<div class="empty" style="padding:24px"><p>No ship has finished yet. The first group to activate all ${CT.all().length||12} Site Missions appears here.</p></div>`}
+  return`<div class="lbwrap"><section class="lb"><h3>${icon('flag',20)}Fastest voyage</h3>${fin.length?fin.map((g,i)=>`<div class="lbr ${i<3?'top':''}" style="${i<3?`--m:${medal[i]}`:''}"><span class="rk">${i+1}</span><b>${esc(label(g))}</b><span class="lt" title="Finished at">Finished ${fmtTime(g.completedAt)}</span><span class="ld" title="Voyage time">${icon('clock',14)}${g.completedAt?fmtClock(dur(g)):''}</span></div>`).join(''):`<div class="empty" style="padding:24px"><p>No ship has finished yet. The first group to activate all ${CT.all().length||12} Site Missions appears here.</p></div>`}
   ${exc.length?`<p class="tiny" style="margin-top:12px">Completed with a technical exception (not ranked): ${exc.map(g=>esc(label(g))).join(', ')}</p>`:''}</section>
   <section class="lb"><h3>${icon('ship',20)}Still sailing</h3>${sail.length?sail.map(g=>`<div class="lbs"><b>${esc(label(g))}</b><i><b style="width:${g.ev.pct}%"></b></i><span>${g.ev.done.length}/${g.ev.total}</span></div>`).join(''):`<p class="muted">Every ship has finished.</p>`}</section></div>`;
 }
